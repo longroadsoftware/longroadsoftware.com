@@ -267,6 +267,7 @@ footer a { color: var(--ink-2); }
 
 /* Proof Copy buying: the buy button, the notice under it, and the key on the thank-you and lost-key pages */
 button.button { border: 0; cursor: pointer; }
+.button[hidden] { display: none; }
 .button:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
 .buy-notice { margin-top: 1rem; padding: 0.7rem 0.9rem; border-left: 3px solid var(--stripe); background: var(--paper-2); }
 .keybox { margin-top: 1.5rem; max-width: var(--measure); padding: 1rem 1.1rem; background: var(--paper-2); border: 1px solid var(--line); border-radius: 0.6rem; }

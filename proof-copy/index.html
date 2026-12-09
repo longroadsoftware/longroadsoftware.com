@@ -63,7 +63,7 @@
     <h1>Prove the copy matches before you format the card.</h1>
     <p class="lede">Proof Copy is a Mac app for a video creator who has just offloaded a camera card and needs to know the copy is complete. It reads the copy back. It leaves a receipt.</p>
     <div class="actions">
-      <a class="button" href="#buy">Buy Proof Copy &mdash; $19.99</a>
+      <a class="button" href="#buy" data-proofcopy-buy-link hidden>Buy Proof Copy &mdash; $19.99</a>
       <a href="#buy" data-proofcopy-download hidden>Download Proof Copy</a>
       <a href="/proof-copy/proof-copy-manual.pdf">Read the Proof Copy manual (PDF)</a>
     </div>
@@ -98,7 +98,7 @@
     <h2 id="buy-title">Buy Proof Copy</h2>
     <p>Proof Copy is $19.99, once. There is no subscription and no account.</p>
     <div class="actions">
-      <button type="button" class="button" data-paddle-buy="proofcopy" disabled>Buy Proof Copy &mdash; $19.99</button>
+      <button type="button" class="button" data-paddle-buy="proofcopy" hidden disabled>Buy Proof Copy &mdash; $19.99</button>
     </div>
     <p class="buy-notice" id="buy-notice" role="status" hidden></p>
     <p class="fine">Paddle handles the payment for us as the seller of record. Its checkout shows the total in your currency, with any tax. We never see your card details. Your licence key is shown on the page after you pay. Lost it later? <a href="/proof-copy/key.html">Show your key again</a> with the transaction number on Paddle's receipt.</p>
@@ -120,7 +120,7 @@
 </footer>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script src="/proof-copy/paddle-config.js"></script>
-<script src="/proof-copy/buy.js"></script>
 <script src="/proof-copy/download.js"></script>
+<script src="/proof-copy/buy.js"></script>
 </body>
 </html>

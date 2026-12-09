@@ -1,11 +1,12 @@
 /* Paddle checkout and the licence service for Proof Copy, on longroadsoftware.com.
  *
- * THE SWITCH: LIVE below. false = Paddle sandbox (test cards only, nothing is a real purchase).
- * true = real purchases at the live price. Nothing else on the site needs to change.
- * With LIVE = true, a page opened with ?sandbox=1 still uses the sandbox, for testing.
+ * Environment: production, unless the page URL carries ?sandbox=1 (as on mediaflowswift.com).
+ * THE SWITCH: LIVE below. false = not on sale: an ordinary visitor sees no buy button and no
+ * sandbox checkout; only a page opened with ?sandbox=1 offers the sandbox (test cards only), for testing.
+ * true = real purchases at the live price, once a notarized download is published (buy.js checks).
  *
  * Client-side tokens are public by design (they can only open checkouts and preview prices).
- * They are the same tokens mediaflowswift.com uses: one Paddle account sells both apps.
+ * They are the same tokens mediaflowswift.com/paddle-config.js publishes: one Paddle account sells both apps.
  * The API key stays in the licence service and is never on this site.
  * Sandbox and live are separate accounts, so ids from one never work in the other.
  */
@@ -26,7 +27,12 @@ window.ProofCopyPaddle = (function () {
   };
 
   function isSandbox() {
-    return !LIVE || new URLSearchParams(window.location.search).get("sandbox") === "1";
+    return new URLSearchParams(window.location.search).get("sandbox") === "1";
+  }
+
+  /** Whether this page may offer the buy button at all: live, or an explicit sandbox test. */
+  function offered() {
+    return LIVE || isSandbox();
   }
 
   function environmentName() {
@@ -45,13 +51,13 @@ window.ProofCopyPaddle = (function () {
     return null;
   }
 
-  /** The page Paddle's buyer lands on, carrying the transaction number (and ?sandbox=1 when the switch was overridden). */
+  /** The page Paddle's buyer lands on, carrying the transaction number (and ?sandbox=1 for a sandbox purchase). */
   function thanksUrl(transactionId) {
     var url = new URL("/proof-copy/thanks.html", window.location.origin);
-    if (LIVE && isSandbox()) url.searchParams.set("sandbox", "1");
+    if (isSandbox()) url.searchParams.set("sandbox", "1");
     if (transactionId) url.searchParams.set("_ptxn", transactionId);
     return url.toString();
   }
 
-  return { live: LIVE, isSandbox: isSandbox, environmentName: environmentName, environment: environment, missing: missing, thanksUrl: thanksUrl };
+  return { live: LIVE, offered: offered, isSandbox: isSandbox, environmentName: environmentName, environment: environment, missing: missing, thanksUrl: thanksUrl };
 })();

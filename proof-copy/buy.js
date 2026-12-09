@@ -1,13 +1,16 @@
 /* The Proof Copy buy button: opens Paddle's overlay checkout for the one Proof Copy price.
  * Reads paddle-config.js and download.js (load both first). The price on the page is written in the HTML;
  * Paddle's checkout shows the buyer's own currency and any tax itself. Nothing is calculated here.
- * The buy button and the hero's buy link stay hidden unless the switch is live (or ?sandbox=1),
- * and, for real purchases, until a notarized download is published: nobody pays for an app they cannot get. */
+ * The page's HTML says Proof Copy is not on sale yet. Only when buying is really open does this script
+ * swap that wording for the buy state (data-proofcopy-presale / data-proofcopy-onsale) and load Paddle:
+ * the switch is live (or ?sandbox=1), and, for real purchases, a notarized download is published.
+ * Nobody reads "on sale" while they cannot buy, and nobody pays for an app they cannot get. */
 (function () {
   var cfg = window.ProofCopyPaddle;
   var notice = document.getElementById("buy-notice");
   var buttons = document.querySelectorAll("[data-paddle-buy='proofcopy']");
   var buyLinks = document.querySelectorAll("[data-proofcopy-buy-link]");
+  var PADDLE_JS = "https://cdn.paddle.com/paddle/v2/paddle.js";
 
   function say(text) {
     notice.textContent = text;
@@ -38,6 +41,24 @@
     items.forEach(function (el) { el.hidden = false; });
   }
 
+  /** Swap the "not on sale yet" wording for the price, the Buy section and the hero's buy link. */
+  function openShop() {
+    document.querySelectorAll("[data-proofcopy-presale]").forEach(function (el) { el.hidden = true; });
+    show(document.querySelectorAll("[data-proofcopy-onsale]"));
+    show(buyLinks);
+  }
+
+  /** Paddle's script, loaded only when a checkout can open, so Paddle sees no visit otherwise. */
+  function loadPaddle() {
+    return new Promise(function (resolve) {
+      if (window.Paddle) return resolve();
+      var script = document.createElement("script");
+      script.src = PADDLE_JS;
+      script.onload = script.onerror = function () { resolve(); };
+      document.head.appendChild(script);
+    });
+  }
+
   function start() {
     show(buttons);
     var missing = cfg.missing();
@@ -65,11 +86,12 @@
     });
   }
 
-  if (!cfg || !cfg.offered()) return;   // Not on sale: the buy button and link stay hidden, no checkout loads.
-  if (cfg.isSandbox()) return start();   // A sandbox test needs no published build.
-  (window.ProofCopyDownload || Promise.resolve(null)).then(function (build) {
-    if (!build) return say("Proof Copy is not ready to download yet, so it cannot be bought here yet.");
-    show(buyLinks);
-    start();
+  if (!cfg || !cfg.offered()) return;   // Not on sale: the page keeps its "not on sale yet" wording, no Paddle.
+  var published = cfg.isSandbox() ? Promise.resolve(true)   // A sandbox test needs no published build.
+    : (window.ProofCopyDownload || Promise.resolve(null));
+  published.then(function (build) {
+    if (!build) return;   // Live but nothing to download yet: still "not on sale yet", no Paddle.
+    openShop();
+    loadPaddle().then(start);
   });
 })();

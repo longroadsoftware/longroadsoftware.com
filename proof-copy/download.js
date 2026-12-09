@@ -1,11 +1,14 @@
 /* The published Proof Copy build, and the download link.
- * The app's own updater reads /proofcopy/latest.json. ProofCopy's scripts/publish-update.sh writes
+ * The app's own updater reads /proofcopy/latest.json (no hyphen, unlike the /proof-copy/ pages: the
+ * address is fixed in the shipped app, ProofCopy Sources/ProofCopyCore/UpdateManifest.swift, so it
+ * must stay as it is). ProofCopy's scripts/publish-update.sh writes
  * that file, with the zip, from a notarized and stapled build only. The page reads the same file,
  * so one place says which build is current and no version is written into the HTML.
  * window.ProofCopyDownload is a promise of that build ({url, version}), or null when none is
  * published; buy.js waits on it too, so nobody can pay for an app they cannot download.
  * A link marked data-proofcopy-download (and a hidden wrapper marked data-proofcopy-download-wrap)
- * stays hidden until that file names a download on this site. */
+ * stays hidden until that file names a download on this site. On the product page the link also
+ * sits inside a data-proofcopy-onsale wrapper, so it shows only once buying is open (buy.js). */
 window.ProofCopyDownload = (function () {
   var site = "https://longroadsoftware.com/proofcopy/";
 

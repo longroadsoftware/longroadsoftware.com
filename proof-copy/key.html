@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- This page can be opened as ?transaction_id=txn_..., and that number can be exchanged for the
-     licence key. Send only the bare origin as the referrer, so the number does not travel on in
-     document.referrer. "origin" rather than "no-referrer": no-referrer also makes the Origin header
-     null on cross-origin requests, and the licence service matches Origin, so the key fetch would be
-     refused. No analytics on this page, for the same reason. -->
-<meta name="referrer" content="origin">
+     licence key (LON-7267, audit M3). No referrer at all leaves this page, and the script below
+     takes the number out of the address bar as soon as it has read it (keeping only ?sandbox=1).
+     The key fetch is a CORS request, so it still carries this site's Origin header, which the
+     licence service checks; its referrerPolicy "origin" only sets the Referer. No analytics on
+     this page. -->
+<meta name="referrer" content="no-referrer">
 <title>Lost your key? — Proof Copy</title>
 <meta name="description" content="Show your Proof Copy licence key again from the transaction number on your Paddle receipt.">
 <link rel="canonical" href="https://longroadsoftware.com/proof-copy/key.html">
@@ -110,17 +111,19 @@
 
   var preset = new URLSearchParams(window.location.search).get("transaction_id");
   if (preset) input.value = preset;
+  /* Resolve sandbox or production before the address bar is cleared, and keep ?sandbox=1 there. */
+  var base = cfg && cfg.environment().licenceService;
+  if (window.location.search) history.replaceState(null, "", window.location.pathname + (cfg && cfg.isSandbox() ? "?sandbox=1" : "") + window.location.hash);
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var txn = input.value.trim();
     keybox.hidden = true;
     if (!/^txn_[a-z0-9]{26}$/.test(txn)) return say("That is not a Paddle transaction number. It starts with txn_ and is on your receipt.");
-    var base = cfg && cfg.environment().licenceService;
     if (!base) return say("Key lookup is not available right now." + support(txn));
     find.disabled = true;
     say("Looking it up…");
-    fetch(base + "/key?transaction_id=" + encodeURIComponent(txn), { cache: "no-store" })
+    fetch(base + "/key?transaction_id=" + encodeURIComponent(txn), { cache: "no-store", referrerPolicy: "origin" })
       .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }); })
       .then(function (res) {
         find.disabled = false;

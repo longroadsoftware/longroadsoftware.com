@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Paddle's checkout brings the buyer here with ?_ptxn=<transaction id>, and that number can be
-     exchanged for the licence key. Send only the bare origin as the referrer, so the number does
-     not travel on in document.referrer. "origin" rather than "no-referrer": no-referrer also makes
-     the Origin header null on cross-origin requests, and the licence service matches Origin, so the
-     key fetch below would be refused. No analytics on this page, for the same reason. -->
-<meta name="referrer" content="origin">
+<!-- Paddle brings the buyer here with ?_ptxn=<transaction id>, and that number can be exchanged
+     for the licence key (LON-7267, audit M3). No referrer at all leaves this page, and the script
+     below takes the number out of the address bar as soon as it has read it (keeping only
+     ?sandbox=1), so it stays out of history and document.referrer. The key fetch is a CORS request,
+     so it still carries this site's Origin header, which the licence service checks; its
+     referrerPolicy "origin" only sets the Referer. No analytics on this page. -->
+<meta name="referrer" content="no-referrer">
 <title>Thank you — Proof Copy</title>
 <meta name="description" content="Your Proof Copy licence key and how to enter it in the app.">
 <meta name="robots" content="noindex">
@@ -85,6 +86,9 @@
   var cfg = window.ProofCopyPaddle;
   var params = new URLSearchParams(window.location.search);
   var txn = params.get("_ptxn") || params.get("transaction_id") || "";
+  /* Resolve sandbox or production before the address bar is cleared, and keep ?sandbox=1 there. */
+  var base = cfg && cfg.environment().licenceService;
+  if (window.location.search) history.replaceState(null, "", window.location.pathname + (cfg && cfg.isSandbox() ? "?sandbox=1" : "") + window.location.hash);
   var status = document.getElementById("status");
   var lead = document.getElementById("lead");
   var keybox = document.getElementById("keybox");
@@ -117,13 +121,12 @@
     say("Use Lost your key? below to look your key up with it.");
     return;
   }
-  var base = cfg && cfg.environment().licenceService;
   if (!base) return failed("");
 
   var tries = 0;
   function fetchKey() {
     tries += 1;
-    fetch(base + "/key?transaction_id=" + encodeURIComponent(txn), { cache: "no-store" })
+    fetch(base + "/key?transaction_id=" + encodeURIComponent(txn), { cache: "no-store", referrerPolicy: "origin" })
       .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }); })
       .then(function (res) {
         if (res.body && res.body.ok && res.body.key && res.body.product === "proofcopy") return show(res.body.key);

@@ -124,6 +124,7 @@
   }
 
   function show(key) {
+    window.ProofCopyKey.forget();
     ask.hidden = true;
     keyEl.textContent = key;
     keybox.hidden = false;
@@ -157,7 +158,7 @@
           say("Paddle is still confirming the payment. Checking again in a moment…");
           return setTimeout(fetchKey, 5000);
         }
-        if (res.status === 404) return askEmail("No purchase matches that number and email address. Enter the email address you used at checkout; it is on your receipt.");
+        if (window.ProofCopyKey.noMatch(res)) return askEmail("No purchase matches that number and email address. Enter the email address you used at checkout; it is on your receipt.");
         failed(res.body && res.body.message);
       })
       .catch(function () {
@@ -169,7 +170,7 @@
     event.preventDefault();
     email = emailEl.value.trim();
     if (!window.ProofCopyKey.isEmail(email)) return say("Enter the email address you used at checkout.");
-    window.ProofCopyKey.remember(txn, email);   // a reload of this tab asks no more
+    window.ProofCopyKey.remember(txn, email);   // a reload before the key shows asks no more
     find.disabled = true;
     tries = 0;
     say("Fetching your key…");

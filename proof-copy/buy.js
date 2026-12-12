@@ -75,9 +75,8 @@
         if (event.name === "checkout.completed") {
           var txn = event.data && (event.data.transaction_id || event.data.id);
           // The thank-you page sends this email with the number: the number alone no longer gets the key (LON-7267).
-          // Kept in this tab only, under the name key-lookup.js reads; never in the address.
-          var email = event.data && event.data.customer && event.data.customer.email;
-          try { if (txn && email) sessionStorage.setItem("pc:buyer", JSON.stringify({ txn: txn, email: email })); } catch (e) { /* storage off */ }
+          // Kept in this tab only (key-lookup.js); never in the address.
+          if (window.ProofCopyKey) window.ProofCopyKey.remember(txn, event.data && event.data.customer && event.data.customer.email);
           say("Payment complete. Fetching your licence key…");
           setTimeout(function () { window.location.href = cfg.thanksUrl(txn); }, 1500);
         }

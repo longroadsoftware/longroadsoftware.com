@@ -140,7 +140,7 @@
           return say("");
         }
         if (res.body && res.body.ok && res.body.key) return say("That number is for a MediaFlowSwift purchase, not Proof Copy. Its key is on mediaflowswift.com/key.html.");
-        if (res.status === 404) return say("No purchase matches that transaction number and email address. Check both against your receipt. If they match, write to support@mediaflowswift.com with transaction " + txn + ".");
+        if (window.ProofCopyKey.noMatch(res)) return say("No purchase matches that transaction number and email address. Check both against your receipt. If they match, write to support@mediaflowswift.com with transaction " + txn + ".");
         say(((res.body && res.body.message) || "The key could not be found.") + support(txn));
       })
       .catch(function () {

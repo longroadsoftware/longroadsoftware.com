@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Paddle brings the buyer here with ?_ptxn=<transaction id>, and that number can be exchanged
      for the licence key (LON-7267, audit M3). No referrer at all leaves this page, and the script
-     below takes the number out of the address bar as soon as it has read it, so it stays out of
-     history, document.referrer and analytics. The key fetch alone sends referrerPolicy "origin",
-     so every browser still sends this site's Origin, which the licence service checks. No analytics
-     on this page. -->
+     below takes the number out of the address bar as soon as it has read it (keeping only
+     ?sandbox=1), so it stays out of history and document.referrer. The key fetch is a CORS request,
+     so it still carries this site's Origin header, which the licence service checks; its
+     referrerPolicy "origin" only sets the Referer. No analytics on this page. -->
 <meta name="referrer" content="no-referrer">
 <title>Thank you — Proof Copy</title>
 <meta name="description" content="Your Proof Copy licence key and how to enter it in the app.">
@@ -86,7 +86,9 @@
   var cfg = window.ProofCopyPaddle;
   var params = new URLSearchParams(window.location.search);
   var txn = params.get("_ptxn") || params.get("transaction_id") || "";
-  if (window.location.search) history.replaceState(null, "", window.location.pathname + window.location.hash);
+  /* Resolve sandbox or production before the address bar is cleared, and keep ?sandbox=1 there. */
+  var base = cfg && cfg.environment().licenceService;
+  if (window.location.search) history.replaceState(null, "", window.location.pathname + (cfg && cfg.isSandbox() ? "?sandbox=1" : "") + window.location.hash);
   var status = document.getElementById("status");
   var lead = document.getElementById("lead");
   var keybox = document.getElementById("keybox");
@@ -119,7 +121,6 @@
     say("Use Lost your key? below to look your key up with it.");
     return;
   }
-  var base = cfg && cfg.environment().licenceService;
   if (!base) return failed("");
 
   var tries = 0;

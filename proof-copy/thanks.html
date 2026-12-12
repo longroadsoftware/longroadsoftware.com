@@ -158,7 +158,10 @@
           say("Paddle is still confirming the payment. Checking again in a moment…");
           return setTimeout(fetchKey, 5000);
         }
-        if (window.ProofCopyKey.noMatch(res)) return askEmail("No purchase matches that number and email address. Enter the email address you used at checkout; it is on your receipt.");
+        if (window.ProofCopyKey.noMatch(res)) {
+          window.ProofCopyKey.forget();
+          return askEmail("No purchase matches that number and email address. Enter the email address you used at checkout, the one Paddle sent your receipt to.");
+        }
         failed(res.body && res.body.message);
       })
       .catch(function () {

@@ -35,7 +35,7 @@ window.ProofCopyKey = (function () {
     try { window.sessionStorage.removeItem(STORE); } catch (e) { /* storage off */ }
   }
 
-  /** The shape check the licence service makes too (keyemail.ts emailHashOf); the service decides whether it is the buyer's. */
+  /** Deliberately loose: the same shape check the licence service makes (keyemail.ts emailHashOf). Do not tighten it; the service decides whether it is the buyer's. */
   function isEmail(text) { return /^[^\s@]+@[^\s@]+$/.test(text); }
 
   return { lookup: lookup, noMatch: noMatch, remember: remember, recall: recall, forget: forget, isEmail: isEmail };

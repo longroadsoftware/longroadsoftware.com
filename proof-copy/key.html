@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- This page can be opened as ?transaction_id=txn_..., and that number can be exchanged for the
-     licence key (LON-7267, audit M3). No referrer at all leaves this page, and the script below
+     licence key together with the buyer's email (LON-7267, audit M3). No referrer at all leaves this page, and the script below
      takes the number out of the address bar as soon as it has read it (keeping only ?sandbox=1).
      The key fetch is a CORS request, so it still carries this site's Origin header, which the
      licence service checks; its referrerPolicy "origin" only sets the Referer. No analytics on
      this page. -->
 <meta name="referrer" content="no-referrer">
 <title>Lost your key? — Proof Copy</title>
-<meta name="description" content="Show your Proof Copy licence key again from the transaction number on your Paddle receipt.">
+<meta name="description" content="Show your Proof Copy licence key again from the transaction number on your Paddle receipt and your email address.">
 <link rel="canonical" href="https://longroadsoftware.com/proof-copy/key.html">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -43,12 +43,16 @@
   <div class="wrap hero">
     <p class="marker">Proof Copy</p>
     <h1>Lost your key?</h1>
-    <p class="lede">Paddle, who handled the payment, emailed you a receipt. It has a transaction number that starts with <code>txn_</code>. Paste it here and your key is shown again.</p>
+    <p class="lede">Paddle, who handled the payment, emailed you a receipt. It has a transaction number that starts with <code>txn_</code>. Paste it here with the email address you bought with, and your key is shown again.</p>
 
     <form class="notify" id="lookup">
       <label for="txn">Transaction number from your receipt</label>
       <div class="notify-row">
         <input id="txn" name="transaction_id" type="text" autocomplete="off" spellcheck="false" placeholder="txn_01k9ppwf885xk7azx0xgnp6kp1" required pattern="^\s*txn_[a-z0-9]{26}\s*$">
+      </div>
+      <label for="email" style="margin-top: 0.9rem">Email address you bought with</label>
+      <div class="notify-row">
+        <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required>
         <button type="submit" class="button" id="find">Show my key</button>
       </div>
     </form>
@@ -87,11 +91,13 @@
 
 <script src="/proof-copy/download.js"></script>
 <script src="/proof-copy/paddle-config.js"></script>
+<script src="/proof-copy/key-lookup.js"></script>
 <script>
 (function () {
   var cfg = window.ProofCopyPaddle;
   var form = document.getElementById("lookup");
   var input = document.getElementById("txn");
+  var emailEl = document.getElementById("email");
   var status = document.getElementById("status");
   var keybox = document.getElementById("keybox");
   var keyEl = document.getElementById("key");
@@ -118,13 +124,14 @@
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var txn = input.value.trim();
+    var email = emailEl.value.trim();
     keybox.hidden = true;
     if (!/^txn_[a-z0-9]{26}$/.test(txn)) return say("That is not a Paddle transaction number. It starts with txn_ and is on your receipt.");
+    if (!window.ProofCopyKey.isEmail(email)) return say("Enter the email address you used at checkout.");
     if (!base) return say("Key lookup is not available right now." + support(txn));
     find.disabled = true;
     say("Looking it up…");
-    fetch(base + "/key?transaction_id=" + encodeURIComponent(txn), { cache: "no-store", referrerPolicy: "origin" })
-      .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }); })
+    window.ProofCopyKey.lookup(base, txn, email)
       .then(function (res) {
         find.disabled = false;
         if (res.body && res.body.ok && res.body.key && res.body.product === "proofcopy") {
@@ -133,6 +140,7 @@
           return say("");
         }
         if (res.body && res.body.ok && res.body.key) return say("That number is for a MediaFlowSwift purchase, not Proof Copy. Its key is on mediaflowswift.com/key.html.");
+        if (res.status === 404) return say("No purchase matches that transaction number and email address. Check both against your receipt. If they match, write to support@mediaflowswift.com with transaction " + txn + ".");
         say(((res.body && res.body.message) || "The key could not be found.") + support(txn));
       })
       .catch(function () {

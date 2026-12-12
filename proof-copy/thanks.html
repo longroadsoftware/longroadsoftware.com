@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Paddle brings the buyer here with ?_ptxn=<transaction id>, and that number can be exchanged
-     for the licence key (LON-7267, audit M3). No referrer at all leaves this page, and the script
+     for the licence key together with the buyer's email (LON-7267, audit M3). The checkout keeps that
+     email in this tab (buy.js); without it the page asks for it. No referrer at all leaves this page, and the script
      below takes the number out of the address bar as soon as it has read it (keeping only
      ?sandbox=1), so it stays out of history and document.referrer. The key fetch is a CORS request,
      so it still carries this site's Origin header, which the licence service checks; its
@@ -53,6 +54,14 @@
       </div>
     </div>
 
+    <form class="notify" id="ask" hidden>
+      <label for="email">Email address you used at checkout</label>
+      <div class="notify-row">
+        <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required>
+        <button type="submit" class="button" id="find">Show my key</button>
+      </div>
+    </form>
+
     <p class="buy-notice" id="status" role="status" hidden></p>
   </div>
 
@@ -66,7 +75,7 @@
     </ol>
     <p>The key is checked on your Mac. It is not sent anywhere.</p>
     <p data-proofcopy-download-wrap hidden>Need the app? <a href="/proof-copy/" data-proofcopy-download>Download Proof Copy</a>.</p>
-    <p class="fine">Paddle, who handled the payment, emails you a receipt. It has a transaction number that starts with <code>txn_</code>. With that number you can show your key again on <a href="/proof-copy/key.html">Lost your key?</a> Questions: <a href="/proof-copy/support/">support</a>, or <a href="mailto:support@mediaflowswift.com">support@mediaflowswift.com</a>.</p>
+    <p class="fine">Paddle, who handled the payment, emails you a receipt. It has a transaction number that starts with <code>txn_</code>. With that number and the email address you bought with, you can show your key again on <a href="/proof-copy/key.html">Lost your key?</a> Questions: <a href="/proof-copy/support/">support</a>, or <a href="mailto:support@mediaflowswift.com">support@mediaflowswift.com</a>.</p>
   </section>
 </main>
 
@@ -79,8 +88,10 @@
 
 <script src="/proof-copy/download.js"></script>
 <script src="/proof-copy/paddle-config.js"></script>
+<script src="/proof-copy/key-lookup.js"></script>
 <script>
-/* Paddle's checkout sends the buyer here with ?_ptxn=<transaction id>. The licence service turns that into a key.
+/* Paddle's checkout sends the buyer here with ?_ptxn=<transaction id>. The licence service turns that number and the
+ * buyer's email into a key.
  * The webhook usually gets there first; if not, the service reads the transaction from Paddle itself. */
 (function () {
   var cfg = window.ProofCopyPaddle;
@@ -93,15 +104,28 @@
   var lead = document.getElementById("lead");
   var keybox = document.getElementById("keybox");
   var keyEl = document.getElementById("key");
+  var ask = document.getElementById("ask");
+  var emailEl = document.getElementById("email");
+  var find = document.getElementById("find");
+  var email = window.ProofCopyKey.recall(txn);
 
   function say(text) { status.textContent = text; status.hidden = !text; }
 
+  function askEmail(text) {
+    ask.hidden = false;
+    find.disabled = false;
+    say(text);
+  }
+
   function failed(why) {
+    find.disabled = false;
     lead.textContent = "Your payment went through, but your key could not be shown here.";
     say((why ? why + " " : "") + "Write to support@mediaflowswift.com with your transaction number, " + txn + ", and we will get your key to you.");
   }
 
   function show(key) {
+    window.ProofCopyKey.forget();
+    ask.hidden = true;
     keyEl.textContent = key;
     keybox.hidden = false;
     lead.textContent = "Your payment went through. Here is your licence key. Keep it somewhere safe.";
@@ -126,14 +150,17 @@
   var tries = 0;
   function fetchKey() {
     tries += 1;
-    fetch(base + "/key?transaction_id=" + encodeURIComponent(txn), { cache: "no-store", referrerPolicy: "origin" })
-      .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }); })
+    window.ProofCopyKey.lookup(base, txn, email)
       .then(function (res) {
         if (res.body && res.body.ok && res.body.key && res.body.product === "proofcopy") return show(res.body.key);
         if (res.body && res.body.ok && res.body.key) return failed("That number is for a MediaFlowSwift purchase, not Proof Copy.");
         if ((res.status === 409 || res.status === 503) && tries < 6) {
           say("Paddle is still confirming the payment. Checking again in a moment…");
           return setTimeout(fetchKey, 5000);
+        }
+        if (window.ProofCopyKey.noMatch(res)) {
+          window.ProofCopyKey.forget();
+          return askEmail("No purchase matches that number and email address. Enter the email address you used at checkout, the one Paddle sent your receipt to.");
         }
         failed(res.body && res.body.message);
       })
@@ -142,6 +169,18 @@
         failed("The licence service did not answer.");
       });
   }
+  ask.addEventListener("submit", function (event) {
+    event.preventDefault();
+    email = emailEl.value.trim();
+    if (!window.ProofCopyKey.isEmail(email)) return say("Enter the email address you used at checkout.");
+    window.ProofCopyKey.remember(txn, email);   // a reload before the key shows asks no more
+    find.disabled = true;
+    tries = 0;
+    say("Fetching your key…");
+    fetchKey();
+  });
+
+  if (!email) return askEmail("Enter the email address you used at checkout to see your key.");
   say("Fetching your key…");
   fetchKey();
 })();

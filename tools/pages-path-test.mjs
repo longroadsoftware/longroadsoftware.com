@@ -9,7 +9,8 @@
    it follows every link to its final answer: redirects followed, a 200, and the element a #link names.
    Links to mediaflowswift.com are followed live unless --offline. Reddit links are not opened (company
    rule); the test only checks they point at r/MediaFlowSwift. Also checks the styles and scripts each page
-   loads answer 200, and that sitemap.xml and llms.txt list the new pages.
+   loads answer 200, that sitemap.xml and llms.txt list the new pages, that every other page's menu (bar
+   MENU_HELD) links to them, and that the FAQ's JSON-LD answers match the visible ones word for word.
    Exit 0 = all passed. */
 import fs from "node:fs";
 import http from "node:http";
@@ -19,6 +20,8 @@ const ROOT = process.cwd(), SITE = "https://longroadsoftware.com";
 const offline = process.argv.includes("--offline");
 const PAGES = { "/": "Dependable software, starting on the Mac.", "/about/": "We make software that does one job carefully.", "/faq/": "FAQ" };
 const NEW = ["/about/", "/faq/"];
+// Pages whose menu still points at the old /#about anchor: checkout and legal pages, held for Hermes; their own change.
+const MENU_HELD = ["proof-copy/key.html", "proof-copy/thanks.html", "proof-copy/privacy/index.html"];
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
   ".png": "image/png", ".txt": "text/plain", ".xml": "application/xml", ".pdf": "application/pdf" };
 
@@ -95,6 +98,25 @@ try {
       }
     }
   }
+
+  // Every other page's menu also has About and FAQ, pointing at the new pages.
+  const htmlFiles = fs.readdirSync(ROOT, { recursive: true }).filter((f) => f.endsWith(".html") && !f.startsWith(".git"));
+  for (const f of htmlFiles.filter((f) => !MENU_HELD.includes(f))) {
+    const menu = linksOf(part(fs.readFileSync(path.join(ROOT, f), "utf8"), "header"));
+    if (!menu.some((l) => l.text === "Updates")) continue;  // pages without the shared menu
+    for (const to of NEW) {
+      const name = to === "/about/" ? "About" : "FAQ";
+      ok(`${f} menu: "${name}" -> ${to}`, menu.some((l) => l.text === name && l.href === to));
+    }
+  }
+
+  // The FAQ's search-engine answers say word for word what the page shows.
+  const ld = JSON.parse(pages["/faq/"].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const faq = (ld["@graph"] || [ld]).find((n) => n["@type"] === "FAQPage").mainEntity;
+  const shown = [...pages["/faq/"].matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map((m) => [plain(m[1]), plain(m[2])]);
+  ok("faq: as many search-engine answers as answers shown", faq.length === shown.length, `${faq.length} vs ${shown.length}`);
+  faq.forEach((q, i) => ok(`faq: "${q.name}" matches the page`, shown[i]?.[0] === q.name && shown[i]?.[1] === q.acceptedAnswer.text,
+    JSON.stringify(shown[i])));
 
   // Every link on the three pages, to its final answer.
   const seen = new Set();

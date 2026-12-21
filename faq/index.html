@@ -21,6 +21,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800&family=Overpass+Mono:wght@500&family=Source+Sans+3:wght@400;600&display=swap">
 <link rel="stylesheet" href="/site.css">
 <script src="/theme.js"></script>
+<style>
+/* One question and its answer per block, styled like the promises list. */
+main dl { max-width: var(--measure); margin: 0; }
+main dl > div { border-top: 3px solid var(--stripe); padding-top: 0.9rem; margin-top: 1.5rem; }
+main dt { font: 700 1.1rem/1.3 var(--display); margin-bottom: 0.35rem; }
+main dd { margin: 0; color: var(--ink-2); }
+</style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"BreadcrumbList","itemListElement":[
@@ -29,12 +36,12 @@
 ]},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Is Long Road Software a real company?","acceptedAnswer":{"@type":"Answer","text":"Yes. Long Road Software LLC is a Tennessee limited liability company, formed in 2026. It makes and supports MediaFlowSwift for the Mac, and is building Proof Copy and Check & Roll."}},
-{"@type":"Question","name":"Do you sell or share my data?","acceptedAnswer":{"@type":"Answer","text":"No. Our apps don't use an account and don't run their own server collecting usage data. Any outside service an app uses is off until you turn it on, and the app lists what that service sends."}},
-{"@type":"Question","name":"Is there a free trial of MediaFlowSwift?","acceptedAnswer":{"@type":"Answer","text":"Yes, 14 days, no card required. Plans start at $4.99 a month for Studio; Studio Pro is $9.99 a month."}},
+{"@type":"Question","name":"Do you sell or share my data?","acceptedAnswer":{"@type":"Answer","text":"No. There's no account, and any outside service an app uses stays off until you turn it on. The app lists what that service sends, and the privacy page says exactly what is counted and sent."}},
+{"@type":"Question","name":"Is there a free trial of MediaFlowSwift?","acceptedAnswer":{"@type":"Answer","text":"Yes, 14 days of the full app, no card required. Plans start at $4.99 a month for Studio; Studio Pro is $9.99 a month."}},
 {"@type":"Question","name":"Who handles billing?","acceptedAnswer":{"@type":"Answer","text":"Paddle, as our merchant of record, handles every MediaFlowSwift purchase. Your payment details go to Paddle, not to us."}},
 {"@type":"Question","name":"What if I want a refund?","acceptedAnswer":{"@type":"Answer","text":"See the refund terms on MediaFlowSwift's terms page, since Paddle handles the purchase and the refund."}},
 {"@type":"Question","name":"Is MediaFlowSwift on Windows?","acceptedAnswer":{"@type":"Answer","text":"Not yet. A Windows version is in preparation. You can ask to be emailed when it's ready from the MediaFlowSwift site."}},
-{"@type":"Question","name":"Is Proof Copy out yet?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Proof Copy is in preparation, for the Mac, and has no price or release date yet."}},
+{"@type":"Question","name":"Is Proof Copy out yet?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Proof Copy is in preparation, for the Mac, and isn't on sale yet."}},
 {"@type":"Question","name":"Is Check & Roll on the App Store?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Check & Roll is an RV checklist app for iPhone and iPad, in preparation, with no App Store listing yet."}}
 ]}
 ]}
@@ -63,27 +70,26 @@
 
 <main>
   <div class="wrap hero">
-    <p class="marker">Questions we actually get asked</p>
+    <p class="marker">Common questions</p>
     <h1>FAQ</h1>
     <p class="lede">Before you trust a small company with your footage, or your card number, these are the questions worth asking.</p>
   </div>
 
   <div class="wrap"><div class="centerline" aria-hidden="true"></div></div>
 
-  <section class="wrap" aria-labelledby="faq-title">
-    <h2 id="faq-title" class="sr-only">Questions and answers</h2>
-    <dl class="faq-list">
+  <section class="wrap" aria-label="Questions and answers">
+    <dl>
       <div>
         <dt>Is Long Road Software a real company?</dt>
         <dd>Yes. Long Road Software LLC is a Tennessee limited liability company, formed in 2026. It makes and supports <a href="https://mediaflowswift.com/?utm_source=longroadsoftware&utm_medium=referral&utm_campaign=faq&utm_content=mention">MediaFlowSwift</a> for the Mac, and is building Proof Copy and Check &amp; Roll. More on the <a href="/about/">About page</a>.</dd>
       </div>
       <div>
         <dt>Do you sell or share my data?</dt>
-        <dd>No. Our apps don't use an account and don't run their own server collecting usage data. Any outside service an app uses is off until you turn it on, and the app lists what that service sends.</dd>
+        <dd>No. There's no account, and any outside service an app uses stays off until you turn it on. The app lists what that service sends, and the <a href="https://mediaflowswift.com/privacy.html?utm_source=longroadsoftware&utm_medium=referral&utm_campaign=faq&utm_content=data">privacy page</a> says exactly what is counted and sent.</dd>
       </div>
       <div>
         <dt>Is there a free trial of MediaFlowSwift?</dt>
-        <dd>Yes, 14 days, no card required. Plans start at $4.99 a month for Studio; Studio Pro is $9.99 a month. <a href="https://mediaflowswift.com/download.html?utm_source=longroadsoftware&utm_medium=referral&utm_campaign=faq&utm_content=trial">Download the trial</a>.</dd>
+        <dd>Yes, 14 days of the full app, no card required. Plans start at $4.99 a month for Studio; Studio Pro is $9.99 a month. <a href="https://mediaflowswift.com/download.html?utm_source=longroadsoftware&utm_medium=referral&utm_campaign=faq&utm_content=trial">Download the trial</a>.</dd>
       </div>
       <div>
         <dt>Who handles billing?</dt>
@@ -99,7 +105,7 @@
       </div>
       <div>
         <dt>Is Proof Copy out yet?</dt>
-        <dd>Not yet. <a href="/proof-copy/">Proof Copy</a> is in preparation, for the Mac, and has no price or release date yet.</dd>
+        <dd>Not yet. <a href="/proof-copy/">Proof Copy</a> is in preparation, for the Mac, and isn't on sale yet.</dd>
       </div>
       <div>
         <dt>Is Check &amp; Roll on the App Store?</dt>

@@ -11,5 +11,7 @@ Plain static files, no build step (`.nojekyll`):
 - `robots.txt`, `sitemap.xml` and `llms.txt` for search engines and assistants; update `lastmod` in `sitemap.xml` when a page changes
 - `images/og-image.png` (1200×630, the preview shown when the site is shared) and `images/logo.png`, drawn by `tools/make_images.swift`
 - `images/mediaflowswift-icon.png`, taken from MediaFlowSwift's app icon
+- `about/` and `faq/`, the About and FAQ pages, linked from the menu and footer of every page that has them
+- `tools/pages-path-test.mjs` walks a visitor's path through `/`, `/about/` and `/faq/`: menu and footer clicks, every link to its final answer, the sitemap and `llms.txt`. Run `node tools/pages-path-test.mjs` (add `--offline` to skip links off this site) after changing those pages or their links
 
 The other registered names (`.net`, `.info`, `.store`) forward to `https://longroadsoftware.com/` at the registrar.

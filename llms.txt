@@ -7,6 +7,10 @@
 - Proof Copy: https://longroadsoftware.com/proof-copy/ — coming soon, not on sale, no price published. Copies a camera card or folder on the Mac, reads the copy back, and leaves a receipt. One drive is enough. Nothing is deleted. Manual: https://longroadsoftware.com/proof-copy/proof-copy-manual.pdf
 - Check & Roll: https://checkandroll.app/ (summary page: https://longroadsoftware.com/check-and-roll/) — not on the App Store yet, no price published. An RV checklist app for iPhone and iPad: built-in lists for travel trailers, fifth wheels, motorhomes, toads and tow vehicles, steps presented in order with check-or-skip at each one, critical-step confirmation (e.g. the black tank valve), a hands-free walk-through, and Siri. No account, no Long Road Software server. Privacy: https://checkandroll.app/privacy/ — Support: https://checkandroll.app/support/
 
+## Company
+- About: https://longroadsoftware.com/about/ — who makes these apps and why, company facts, the three promises (your files come first; no account, no usage data; plain words).
+- FAQ: https://longroadsoftware.com/faq/ — is this a real company, data and privacy, free trial, billing and refunds, release status of each product.
+
 ## Sales
 Purchases of MediaFlowSwift are handled by Paddle, the merchant of record.
 

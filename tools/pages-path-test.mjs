@@ -9,7 +9,8 @@
    it follows every link to its final answer: redirects followed, a 200, and the element a #link names.
    Links to mediaflowswift.com are followed live unless --offline. Reddit links are not opened (company
    rule); the test only checks they point at r/MediaFlowSwift. Also checks the styles and scripts each page
-   loads answer 200, that sitemap.xml and llms.txt list the new pages, that every other page's menu (bar
+   loads answer 200, that the "no usage data" promise on / and /about/ leads to the live
+   privacy page (LRS-9728), that sitemap.xml and llms.txt list the new pages, that every other page's menu (bar
    MENU_HELD) links to them, and that the FAQ's JSON-LD answers match the visible ones word for word.
    Exit 0 = all passed. */
 import fs from "node:fs";
@@ -133,6 +134,16 @@ try {
       ok(label, p.status === 200, `${p.status} ${p.path} ${p.error || ""}`);
       if (p.hash) ok(`${label}: #${p.hash} is on the page`, hasId(p.html, p.hash));
     }
+  }
+
+  // "No account, no usage data" on / and /about/ sends the reader to the privacy page, which has to be there.
+  for (const from of ["/", "/about/"]) {
+    const promise = [...pages[from].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]).find((li) => li.includes("No account, no usage data.")) || "";
+    const link = linksOf(promise).find((l) => l.text === "privacy page");
+    ok(`${from}: the "no usage data" promise links to the privacy page`, !!link && link.href.startsWith("https://mediaflowswift.com/privacy.html"));
+    if (!link || offline) continue;
+    const p = await land(link.href, from);
+    ok(`${from} "privacy page": lands on the live privacy page with a 200`, p.status === 200 && /<h1[^>]*>[^<]*privacy/i.test(p.html), String(p.status));
   }
 
   // Search engines and assistants are told about the new pages, and can fetch both files.

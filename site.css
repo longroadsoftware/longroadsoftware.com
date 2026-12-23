@@ -14,7 +14,10 @@
   --display: "Overpass", "DIN Alternate", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
   --body: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
   --mono: "Overpass Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -20px rgba(0, 0, 0, 0.25);
+  color-scheme: light dark;
 }
+:root[data-theme="light"] { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0f1513;
@@ -26,9 +29,11 @@
     --sign-ink: #ffffff;
     --accent: #5ec79a;
     --stripe: #f2b705;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -20px rgba(0, 0, 0, 0.7);
   }
 }
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --paper: #0f1513;
   --paper-2: #17201c;
   --ink: #e8efeb;
@@ -38,6 +43,7 @@
   --sign-ink: #ffffff;
   --accent: #5ec79a;
   --stripe: #f2b705;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -20px rgba(0, 0, 0, 0.7);
 }
 
 * { box-sizing: border-box; }
@@ -118,15 +124,35 @@ header.top {
 .top .menu-panel a strong { display: block; font: 700 1rem var(--display); }
 .top .menu-panel a span { display: block; margin-top: 0.1rem; font: 400 0.9rem var(--body); color: var(--ink-2); }
 @media (max-width: 40rem) {
-  header.top { flex-wrap: nowrap; gap: 0.75rem; }
-  .top nav { flex-wrap: nowrap; overflow-x: auto; min-width: 0; gap: 0.75rem; }
+  /* Two rows on a phone: the sign, then the whole menu, so nothing is hidden off the side. */
+  html { scroll-padding-top: 8rem; }
+  header.top { flex-wrap: wrap; gap: 0.1rem 0.75rem; padding-block: 0.5rem 0.15rem; }
+  .sign { font-size: 0.9rem; padding: 0.35rem 0.7rem 0.28rem; }
+  .top nav { flex: 1 0 100%; flex-wrap: nowrap; justify-content: space-between; min-width: 0; overflow-x: auto; gap: 0.5rem; }
   .menu-drop { flex: none; }
   .menu-panel {
-    position: fixed; left: 0.75rem; right: 0.75rem; top: 5.75rem;
+    position: fixed; left: 0.75rem; right: 0.75rem; top: 6.6rem;
     min-width: 0; width: auto;
   }
 }
 
+
+/* Light or dark switch (added by theme.js) */
+.theme-switch {
+  display: inline-grid; place-items: center; flex: none;
+  width: 44px; height: 44px; padding: 0; margin-left: -0.5rem;
+  background: none; border: 0; border-radius: 50%; cursor: pointer; color: var(--ink);
+}
+.theme-switch:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.theme-switch:focus-visible { outline: 3px solid var(--stripe); outline-offset: 2px; }
+.theme-switch svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-switch .sun { display: none; }
+:root[data-theme="dark"] .theme-switch .sun { display: inline; }
+:root[data-theme="dark"] .theme-switch .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-switch .sun { display: inline; }
+  :root:not([data-theme="light"]) .theme-switch .moon { display: none; }
+}
 
 /* Opening */
 .hero { padding-block: 3rem 2.5rem; }
@@ -162,13 +188,16 @@ p { max-width: var(--measure); margin: 0 0 1rem; }
 .product {
   display: grid; gap: 1.25rem 2rem; align-items: start;
   grid-template-columns: 1fr;
+  padding: 1.5rem; background: var(--paper-2);
+  border: 1px solid var(--line); border-radius: 0.9rem; box-shadow: var(--shadow);
 }
 @media (min-width: 40rem) { .product { grid-template-columns: 7rem 1fr; } }
+@media (min-width: 48rem) { .product { padding: 2rem 2.25rem; } }
 .product img { width: 7rem; height: 7rem; }
 .product h3 { margin: 0 0 0.5rem; font-size: 2rem; font-weight: 800; line-height: 1.1; }
 .product h3 a { color: var(--ink); text-decoration: none; }
 .product h3 a:hover { color: var(--accent); }
-.product + .product { margin-top: 2.5rem; }
+.product + .product { margin-top: 1.5rem; }
 .product.plain { grid-template-columns: 1fr; }
 .shot { margin: 1.5rem 0 0; max-width: 40rem; }
 .shot img { border-radius: 0.6rem; border: 1px solid var(--line); }
@@ -177,6 +206,8 @@ p { max-width: var(--measure); margin: 0 0 1rem; }
   font: 500 0.85rem/1.5 var(--mono); color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
+main ul, main ol { max-width: var(--measure); }
+.hero-facts { margin-top: 1rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; margin-top: 1.5rem; }
 .button {
   display: inline-block; padding: 0.7rem 1.2rem;
@@ -184,6 +215,7 @@ p { max-width: var(--measure); margin: 0 0 1rem; }
   border-radius: 0.5rem; font: 700 1rem var(--display); text-decoration: none;
 }
 .button:hover { filter: brightness(1.1); }
+.button:active { transform: translateY(1px); }
 
 /* How the work is done */
 .mission { font-size: 1.2rem; line-height: 1.5; max-width: 40rem; margin: 0 0 1.25rem; }
@@ -205,7 +237,7 @@ footer a { color: var(--ink-2); }
 .lost ul { padding-left: 1.2rem; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .button, .top nav a { transition: color 0.15s, filter 0.15s; }
+  .button, .top nav a, .theme-switch { transition: color 0.15s, filter 0.15s, background-color 0.15s; }
 }
 
 /* Analytics notice — asked once, before anything is loaded from Google.
@@ -232,3 +264,13 @@ footer a { color: var(--ink-2); }
 .notify input:focus-visible { outline: 3px solid var(--stripe); outline-offset: 2px; }
 .notify .button { border: 0; cursor: pointer; }
 .fine { color: var(--ink-2); font-size: 0.95rem; }
+
+/* Proof Copy buying: the buy button, the notice under it, and the key on the thank-you and lost-key pages */
+button.button { border: 0; cursor: pointer; }
+.button[hidden] { display: none; }
+.button:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
+.buy-notice { margin-top: 1rem; padding: 0.7rem 0.9rem; border-left: 3px solid var(--stripe); background: var(--paper-2); }
+.keybox { margin-top: 1.5rem; max-width: var(--measure); padding: 1rem 1.1rem; background: var(--paper-2); border: 1px solid var(--line); border-radius: 0.6rem; }
+.keybox-tag { margin: 0 0 0.4rem; font: 700 0.85rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.key { margin: 0; font: 500 0.95rem/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
+.keybox .actions { margin-top: 0.9rem; }
